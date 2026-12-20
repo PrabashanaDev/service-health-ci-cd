@@ -21,3 +21,17 @@ def health_check():
         "uptime_seconds": uptime_seconds,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
+
+@app.get("/metrics")
+def get_metrics():
+    return {
+        "total_requests": request_count,
+        "uptime_seconds": round(time.time() - start_time, 2),
+    }
+
+@app.post("/validate target")
+def validate_target(paylaod: dict):
+    url = payload.get("url","")
+    if not url.startswith("http://", "https://"):
+        raise HTTPException(status_code=400, detail="URL must start with http:// or https://")
+    return {"valid": True, "target": url}
